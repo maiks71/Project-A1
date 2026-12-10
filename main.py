@@ -36,4 +36,47 @@ def create_prompt(user_data):
     3. **रिज्यूमे के लिए 2 मिनी-प्रोजेक्ट आइडियाज़**
     """
     return prompt
-                          
+
+# ==========================================
+# Function 3
+# ==========================================
+def get_ai_roadmap(prompt):
+    if not OPENROUTER_API_KEY:
+        return "त्रुटि: .env फ़ाइल से OPENROUTER_API_KEY लोड नहीं हो पाई है।"
+
+    url = "https://openrouter.ai/api/v1/chat/completions"
+    headers = {
+        "Authorization": f"Bearer {OPENROUTER_API_KEY.strip()}",
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://pythonanywhere.com",
+        "X-Title": "AI Roadmap Generator"
+    }
+    payload = {
+        "model": "gpt-4o-mini",
+        "messages": [{"role": "user", "content": prompt}]
+    }
+
+    try:
+        response = requests.post(url, headers=headers, json=payload, timeout=30)
+        response.raise_for_status()
+        data = response.json()
+        return data['choices'][0]['message']['content']
+    except requests.exceptions.HTTPError:
+        return f"API Error ({response.status_code}): {response.text}"
+    except Exception as e:
+        return f"त्रुटि आई है: {str(e)}"
+
+
+# ==========================================
+# Function 4
+# ==========================================
+@app.route('/generate', methods=['POST'])
+def generate():
+    user_data = request.json
+    final_prompt = create_prompt(user_data)
+    roadmap_text = get_ai_roadmap(final_prompt)
+    return jsonify({"roadmap": roadmap_text})
+
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=8081)
