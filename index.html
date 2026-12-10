@@ -1,0 +1,256 @@
+
+%%html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Career Roadmap Generator</title>
+    <!-- AI के जवाब को सुंदर फॉर्मेट में दिखाने के लिए लाइब्रेरी -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            border: 1px solid #334155;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background-color: #0f172a;
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button:disabled {
+            background-color: #475569;
+            cursor: not-allowed;
+        }
+
+        /* लोडिंग एनीमेशन */
+        .loader {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+            color: #818cf8;
+            font-weight: bold;
+        }
+
+        /* रिजल्ट बॉक्स की स्टाइलिंग */
+        #result-card {
+            display: none;
+        }
+
+        #roadmap-output h1, #roadmap-output h2, #roadmap-output h3 {
+            color: #a5b4fc;
+            margin-top: 16px;
+            margin-bottom: 8px;
+        }
+
+        #roadmap-output ul, #roadmap-output ol {
+            margin-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        #roadmap-output li {
+            margin-bottom: 6px;
+        }
+
+        #roadmap-output strong {
+            color: #38bdf8;
+        }
+
+        .copy-btn {
+            background-color: #334155;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🚀 AI Career & Skill Roadmap</h1>
+        <p>अपने लक्ष्य के अनुसार 90-दिन का पर्सनल लर्निंग प्लान पाएं</p>
+    </header>
+
+    <!-- इनपुट फॉर्म -->
+    <div class="card">
+        <div class="form-group">
+            <label for="goal">आपका लक्ष्य क्या है? (Career Goal)</label>
+            <input type="text" id="goal" placeholder="जैसे: AI Engineer, Web Developer, Data Scientist" required>
+        </div>
+
+        <div class="form-group">
+            <label for="level">आपका वर्तमान स्तर (Current Level)</label>
+            <select id="level">
+                <option value="Beginner (बिल्कुल शुरुआत)">Beginner (बिल्कुल शुरुआत)</option>
+                <option value="Intermediate (बेसिक्स आते हैं)">Intermediate (बेसिक्स आते हैं)</option>
+                <option value="Advanced (प्रोजेक्ट्स बनाए हैं)">Advanced (प्रोजेक्ट्स बनाए हैं)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="hours">आप रोज़ कितने घंटे पढ़ सकते हैं?</label>
+            <select id="hours">
+                <option value="1-2 घंटे">1-2 घंटे (स्कूल/कॉलेज के साथ)</option>
+                <option value="3-4 घंटे">3-4 घंटे (मध्यम गति)</option>
+                <option value="5+ घंटे">5+ घंटे (तेज़ गति)</option>
+            </select>
+        </div>
+
+        <button id="generate-btn" onclick="generateRoadmap()">✨ रोडमैप तैयार करें</button>
+    </div>
+
+    <!-- लोडिंग मैसेज -->
+    <div class="loader" id="loader">
+        ⏳ AI आपके लिए बेस्ट रोडमैप तैयार कर रहा है, कृपया प्रतीक्षा करें...
+    </div>
+
+    <!-- आउटपुट रिजल्ट -->
+    <div class="card" id="result-card">
+        <div id="roadmap-output"></div>
+        <button class="copy-btn" onclick="copyRoadmap()">📋 रोडमैप कॉपी करें</button>
+    </div>
+</div>
+
+<script>
+    async function generateRoadmap() {
+        const goal = document.getElementById('goal').value.trim();
+        const level = document.getElementById('level').value;
+        const hours = document.getElementById('hours').value;
+
+        if (!goal) {
+            alert("कृपया अपना लक्ष्य (Goal) लिखें!");
+            return;
+        }
+
+        const btn = document.getElementById('generate-btn');
+        const loader = document.getElementById('loader');
+        const resultCard = document.getElementById('result-card');
+        const outputDiv = document.getElementById('roadmap-output');
+
+        // UI को लोडिंग स्टेट में डालें
+        btn.disabled = true;
+        btn.innerText = "तैयार हो रहा है...";
+        loader.style.display = "block";
+        resultCard.style.display = "none";
+
+        try {
+            const response = await fetch('/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ goal, level, hours })
+            });
+
+            const data = await response.json();
+
+            // Markdown को सुंदर HTML में बदलें
+            outputDiv.innerHTML = marked.parse(data.roadmap);
+            resultCard.style.display = "block";
+        } catch (error) {
+            alert("कुछ गलत हो गया! कृपया इंटरनेट या API Key जांचें।");
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "✨ रोडमैप तैयार करें";
+            loader.style.display = "none";
+        }
+    }
+
+    function copyRoadmap() {
+        const text = document.getElementById('roadmap-output').innerText;
+        navigator.clipboard.writeText(text);
+        alert("रोडमैप क्लिपबोर्ड पर कॉपी हो गया है!");
+    }
+</script>
+
+</body>
+</html>
